@@ -519,6 +519,13 @@ html, body, .stApp {
   color: var(--text);
   animation: rise 900ms var(--ease) 180ms both;
 }
+.vx-tagline-hero {
+  font-size: clamp(30px, 5.2vw, 52px);
+  line-height: 1.1;
+  font-weight: 600;
+  margin: 8px 0 18px;
+}
+.vx-tagline-hero em { display: block; }
 .vx-tagline em { font-style: normal; color: var(--text-3); }
 .vx-tagline b { font-weight: 500; color: var(--accent-strong); }
 .vx-lede {

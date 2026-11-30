@@ -489,7 +489,7 @@ def topbar_markup(settings: Settings, sample: bool, result: Any) -> str:
         src, when = c.get(result, "source"), c.get(result, "as_of")
         chips.append(sv.source_chip(src, when) if simple else c.source_chip(src, when))
     if settings.live_enabled and not sample:
-        chips.append(("Live lookups on" if simple else "SEC LIVE READY", "is-accent"))
+        chips.append(("Live data: on" if simple else "SEC LIVE READY", "is-accent"))
     elif settings.offline:
         chips.append(("Offline: examples only" if simple else "OFFLINE MODE", ""))
     else:
@@ -501,15 +501,15 @@ def topbar_markup(settings: Settings, sample: bool, result: Any) -> str:
 
 def render_command_bar() -> None:
     with st.form("cmd_form", clear_on_submit=True, border=False):
-        col_in, col_btn = st.columns([8, 1.3], vertical_alignment="center")
+        col_in, col_btn = st.columns([8, 2], vertical_alignment="center")
         raw = col_in.text_input(
             "Command",
             key="_cmd",
-            placeholder="Type any U.S. company's stock symbol, like AAPL, NVDA or WMT",
+            placeholder="Type a stock symbol, e.g. AAPL (Apple)",
             label_visibility="collapsed",
         )
         submitted = col_btn.form_submit_button(
-            "Run  ⏎", type="primary", width="stretch", key="_cmd_submit"
+            "Check company", type="primary", width="stretch", key="_cmd_submit"
         )
     if submitted:
         apply_command(parse_command(raw or ""))
@@ -532,8 +532,8 @@ def render_command_bar() -> None:
 
 def render_seed_cards() -> None:
     st.markdown(
-        '<div class="vx vx-section-kicker"><span class="vx-label">Or tap a company to see it '
-        "in action · works offline</span></div>",
+        '<div class="vx vx-section-kicker"><span class="vx-label">Or try an example '
+        "· loads instantly</span></div>",
         unsafe_allow_html=True,
     )
     cols = st.columns(len(SEED_TICKERS), gap="medium")
@@ -713,9 +713,9 @@ def _dismiss_error() -> None:
 def render_detail_toggle() -> None:
     """Simple view is the default; this switch turns on the analyst view (D-612)."""
     with st.container(key="detailbar"):
-        _, right = st.columns([5, 1.6], vertical_alignment="center")
+        _, right = st.columns([4, 2], vertical_alignment="center")
         right.toggle(
-            "Analyst detail",
+            "Show technical detail",
             key="_detail",
             help="Show the technical view: formulas, raw figures, filing codes and check names.",
         )
@@ -750,6 +750,13 @@ def render_footer() -> None:
             text = METHODOLOGY_PATH.read_text(encoding="utf-8")
         except OSError:
             text = ""
+        if views.is_simple():
+            st.markdown(
+                "**Where the data comes from.** Every public company in the U.S. files reports "
+                "with the government (the SEC). In them, managers tell a story about how the "
+                "business is going, and publish the numbers behind it. VERITAS reads both side "
+                "by side. Every quote and every number links back to the original filing."
+            )
         if text.strip():
             st.markdown(text)
         else:
@@ -773,7 +780,7 @@ def render_footer() -> None:
 
 def run() -> None:
     st.set_page_config(
-        page_title="VERITAS · Narrative vs Numbers",
+        page_title="VERITAS — words vs numbers",
         page_icon="◎",
         layout="wide",
         initial_sidebar_state="collapsed",
@@ -809,19 +816,28 @@ def run() -> None:
     else:
         with st.container(key="body"):
             simple = views.is_simple()
-            st.markdown(
-                sv.identity(result, sample) if simple else c.identity(result, sample),
-                unsafe_allow_html=True,
-            )
-            render_banners(settings, sample, result)
-            with st.container(key="viewbar"):
-                st.radio(
-                    "View",
-                    VIEW_LABELS,
-                    key="view",
-                    horizontal=True,
-                    label_visibility="collapsed",
-                    format_func=(lambda v: sv.VIEW_PLAIN.get(v, v)) if simple else str,
+
+            def render_header() -> None:
+                st.markdown(
+                    sv.identity(result, sample) if simple else c.identity(result, sample),
+                    unsafe_allow_html=True,
                 )
-            views.render_view(str(st.session_state.get("view")), result)
+                render_banners(settings, sample, result)
+                with st.container(key="viewbar"):
+                    st.radio(
+                        "View",
+                        VIEW_LABELS,
+                        key="view",
+                        horizontal=True,
+                        label_visibility="collapsed",
+                        format_func=(lambda v: sv.VIEW_PLAIN.get(v, v)) if simple else str,
+                    )
+
+            view = str(st.session_state.get("view"))
+            if simple and view == VIEW_OVERVIEW:
+                # Answer first: the verdict and score come before company details.
+                views.render_view(view, result, after_verdict=render_header)
+            else:
+                render_header()
+                views.render_view(view, result)
     render_footer()

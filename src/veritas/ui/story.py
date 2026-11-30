@@ -50,14 +50,12 @@ def hero() -> str:
     return one_line(
         '<div class="vx vx-hero">'
         '<div class="vx-label vx-hero-kicker">A second look at company reports</div>'
-        '<div class="vx-wordmark">VERITAS<span>.</span></div>'
-        '<div class="vx-tagline"><em>What companies say.</em> <b>What their numbers show.</b>'
-        "</div>"
-        '<div class="vx-lede">Every public company in the U.S. files reports with the '
-        f"government ({term('SEC')}). In them, managers tell a story about how the business "
-        "is going, and publish the numbers behind it. VERITAS reads both side by side and "
-        "shows you, in plain English, where they don't line up. Every quote and every number "
-        "links back to the original filing.</div></div>"
+        '<div class="vx-tagline vx-tagline-hero" role="heading" aria-level="1">'
+        "<em>What companies say.</em> "
+        "<b>What their numbers show.</b></div>"
+        '<div class="vx-lede">Pick any U.S. public company. We compare what its managers said '
+        "with the numbers it reported, and show you in plain English where they don't match. "
+        "Every quote and number links back to the original filing.</div></div>"
     )
 
 

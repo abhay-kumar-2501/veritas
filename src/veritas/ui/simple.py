@@ -1,5 +1,5 @@
 """Simple view (docs/decisions/ui.md D-612): the default, jargon-free rendering of a
-result for readers with no finance background. "Analyst detail" switches the page
+result for readers with no finance background. "Show technical detail" switches the page
 back to the technical view (components.py), which is unchanged.
 
 Rules, as for plain.py:
@@ -199,7 +199,7 @@ def banner_plain(text: Any) -> str:
             "need, so most checks don't apply."
         )
     return (
-        "There's a technical note about this company's reports. Switch on Analyst detail to "
+        "There's a technical note about this company's reports. Switch on Show technical detail to "
         "read it."
     )
 
@@ -310,7 +310,7 @@ def source_chip(source: Any, as_of: Any) -> tuple[str, str]:
     if src == "cache":
         return (f"Saved copy · {when}", "")
     if src == "seed":
-        return (f"Built-in example · data as of {when}", "")
+        return (f"Saved example · updated {when}", "")
     return (f"Data as of {when}", "")
 
 
@@ -465,7 +465,7 @@ def not_assessed(module_key: str, status: Any) -> str:
         f'<div class="vx vx-empty is-na"><div class="vx-empty-glyph">–</div>'
         f"<div><div class='vx-h4'>{esc(area)}: not checked ({esc(st)})</div>"
         "<div class='vx-p'>We couldn't run this part for this company. It adds or takes away "
-        "no points. Switch on Analyst detail for the technical reason.</div></div></div>"
+        "no points. Switch on Show technical detail for the technical reason.</div></div></div>"
     )
 
 
@@ -531,8 +531,8 @@ def finding_card(finding: Any, index: int, company: str) -> str:
     cp = CHECK_PLAIN.get(cid)
     title = cp.name if cp else str(get(finding, "title", "Finding"))
     text = plain.finding_plain(finding, company) or (
-        "We couldn't put this one into a plain sentence. Switch on Analyst detail to see the "
-        "figures."
+        "We couldn't put this one into a plain sentence. Switch on Show technical detail to "
+        "see the figures."
     )
     context = is_context(finding)
     sev_txt = SEVERITY_PLAIN.get(str(sev), "")
@@ -616,7 +616,7 @@ def flag_card(finding: Any, index: int, company: str) -> str:
     else:
         title = "How executives are paid"
         text = plain.incentive_plain(finding) or (
-            "This pay check raised a flag. Switch on Analyst detail to see the figures."
+            "This pay check raised a flag. Switch on Show technical detail to see the figures."
         )
     return one_line(
         f'<div class="vx vx-point vx-scard {sev_class(sev)}" style="--i:{min(index, 12)}">'
@@ -918,8 +918,8 @@ def footer(version: str) -> str:
         '<div class="vx vx-footer"><span class="vx-brand-mark">VERITAS<i>.</i></span>'
         f"<div><div class='vx-p'>{esc(DISCLAIMER_PLAIN)}</div>"
         f'<div style="margin-top:8px" class="vx-p vx-mono">v{esc(version)} · data: the SEC\'s '
-        "public database of company reports · rule-based, no AI · every figure links to its "
-        "source</div></div></div>"
+        "public database of company reports · fixed rules, no AI guesswork · every figure "
+        "links to its source</div></div></div>"
     )
 
 

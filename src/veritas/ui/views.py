@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import streamlit as st
@@ -25,7 +25,7 @@ def _md(markup: str) -> None:
 
 
 def is_simple() -> bool:
-    """Simple view is the default; "Analyst detail" (session key `_detail`) turns on
+    """Simple view is the default; "Show technical detail" (session key `_detail`) turns on
     the technical view (docs/decisions/ui.md D-612)."""
     return not bool(st.session_state.get("_detail", False))
 
@@ -188,7 +188,7 @@ _SECTIONS_SIMPLE = (
 )
 
 
-def render_overview(result: Any) -> None:
+def render_overview(result: Any, after_verdict: Callable[[], None] | None = None) -> None:
     simple = is_simple()
     mods = _modules(result)
     statuses = {k: _status(mods.get(k)) for k in ("A", "B", "C")}
@@ -203,6 +203,8 @@ def render_overview(result: Any) -> None:
             simple,
         )
     )
+    if after_verdict is not None:
+        after_verdict()
     with st.expander("New to this? The terms used below, in plain English"):
         _md(story.glossary_html(sv.GLOSSARY_SIMPLE if simple else None))
     sections_src = _extra(mods.get("A")).get("sections")
@@ -1025,5 +1027,8 @@ _RENDERERS = {
 }
 
 
-def render_view(view: str, result: Any) -> None:
+def render_view(view: str, result: Any, after_verdict: Callable[[], None] | None = None) -> None:
+    if after_verdict is not None and view == VIEW_OVERVIEW:
+        render_overview(result, after_verdict)
+        return
     _RENDERERS.get(view, render_overview)(result)
