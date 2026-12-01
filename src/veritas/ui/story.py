@@ -167,6 +167,12 @@ _VIEW_NAMES: dict[bool, dict[str, str]] = {
 }
 
 
+def _see(where: str, simple: bool) -> str:
+    if simple and where.startswith("below"):
+        return f"See the evidence {where}"
+    return f"Evidence: {where}"
+
+
 def _point_card(p: Any, i: int, simple: bool = True) -> str:
     sev = sev_class(p.severity)
     where = _VIEW_NAMES[simple].get(p.view, p.view)
@@ -174,7 +180,7 @@ def _point_card(p: Any, i: int, simple: bool = True) -> str:
     return (
         f'<div class="vx-point {sev}" style="--i:{i}"><div class="vx-point-head">'
         f'<span class="vx-point-sev"><i></i>{esc(SEVERITY_PLAIN.get(p.severity, ""))}</span>'
-        f'<span class="vx-point-view">Evidence: {esc(where)}</span></div>'
+        f'<span class="vx-point-view">{esc(_see(where, simple))}</span></div>'
         f'<div class="vx-point-title">{esc(p.title)}</div>'
         f'<div class="vx-point-text">{esc(p.text)}</div>{analogy}</div>'
     )
@@ -198,7 +204,8 @@ def verdict_panel(v: Verdict, company: str, score_band: str, simple: bool = True
         )
     if v.empty:
         extras += (
-            '<div class="vx-verdict-row is-na"><span class="vx-label">Nothing to check</span>'
+            '<div class="vx-verdict-row is-na">'
+            '<span class="vx-label">Doesn\'t apply to this company</span>'
             f"<span>{esc('; '.join(v.empty))}</span></div>"
         )
     if v.not_applicable:
@@ -208,7 +215,8 @@ def verdict_panel(v: Verdict, company: str, score_band: str, simple: bool = True
         )
     if v.unchecked:
         extras += (
-            '<div class="vx-verdict-row is-na"><span class="vx-label">Couldn\'t check</span>'
+            '<div class="vx-verdict-row is-na">'
+            '<span class="vx-label">Not enough data to check</span>'
             f"<span>{esc('; '.join(v.unchecked))}</span></div>"
         )
     return one_line(

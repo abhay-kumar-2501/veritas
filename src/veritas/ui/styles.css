@@ -1532,3 +1532,12 @@ a.vx-src:hover { border-color: rgba(90, 200, 250, 0.45); transform: translateY(-
 }
 .vx-point-head { flex-wrap: wrap; row-gap: 2px; }
 .vx-point-sev { white-space: nowrap; }
+
+/* phone: once a result is shown the example chips repeat the landing cards, so drop them
+   and tighten the landing hero so the example buttons peek in above the fold */
+@media (max-width: 720px) {
+  [data-testid="stColumn"]:has([class*="st-key-seedpill_"]) { display: none; }
+  .vx-hero { padding: 24px 0 8px; }
+  .vx-hero-kicker { margin-bottom: 8px; }
+  .vx-lede { margin-bottom: 4px; }
+}

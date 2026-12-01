@@ -360,8 +360,8 @@ def _trend(cur: float, prior: float, unit: str, delta: float | None = None) -> s
 
 _ANNOT_PLAIN: dict[str, str] = {
     "acquisition-distorted": "The company spent heavily on buying other businesses over the "
-    "past year, or the premium it paid for past purchases (goodwill) grew by 10% or more. That can "
-    "throw this measure off; read it with extra caution.",
+    "past year, or its goodwill (the extra paid for past acquisitions) grew by 10% or more. "
+    "That can throw this measure off; read it with extra caution.",
     "low reliability for financials": "For banks, insurers and similar companies this measure "
     "is less reliable, so it isn't scored.",
     "payables stretch": "It is taking noticeably longer to pay its suppliers than a year "

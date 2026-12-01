@@ -32,6 +32,7 @@ from veritas.ui.components import (
     one_line,
     primary_value,
     safe_url,
+    score_band,
     score_ring,
     sev_class,
     tag,
@@ -306,11 +307,11 @@ def source_chip(source: Any, as_of: Any) -> tuple[str, str]:
     src = str(source or "").lower()
     when = short_date(as_of)
     if src == "live":
-        return (f"Live data · {when}", "is-accent")
+        return (f"Fetched from the SEC · {when}", "is-accent")
     if src == "cache":
-        return (f"Saved copy · {when}", "")
+        return (f"Saved copy, last updated {when}", "")
     if src == "seed":
-        return (f"Saved example · updated {when}", "")
+        return (f"Saved example, last updated {when}", "")
     return (f"Data as of {when}", "")
 
 
@@ -364,6 +365,22 @@ def _unassessed_plain(text: str) -> str:
     if m:
         return AREA_PLAIN.get(m.group(1), text)
     return text
+
+
+def _score_gloss(score: Any) -> str:
+    """What the number means, using the same cut-offs as the ring colour (score_band)."""
+    if not isinstance(score, (int, float)) or isinstance(score, bool):
+        return ""
+    band = score_band(int(score))
+    rng, meaning = {
+        "noflag": ("85 or more", "little stood out"),
+        "warning": ("60 to 84", "some things worth a look"),
+        "critical": ("under 60", "several things worth a close look"),
+    }[band]
+    return (
+        "Higher means words and numbers line up better. "
+        f"{int(score)} is in the {rng} range: {meaning}."
+    )
 
 
 def score_panel(
@@ -454,6 +471,7 @@ def score_panel(
         "</div></div>"
         '<div><div class="vx-label">Our score</div><div class="vx-score-title">'
         "Fewer flags, higher score</div>"
+        f'<div class="vx-score-note">{esc(_score_gloss(score))}</div>'
         f'<div class="vx-score-meta">{meta}</div>{note_html}</div><div>{ded}</div></div>'
     )
 
@@ -772,13 +790,13 @@ def check_header(check: Any, company: str) -> str:
         pill = sev_pill(get(check, "severity"))
         line = plain.numbers_sentence(check, company) or ""
     elif state == "COMPUTED":
-        pill = badge(None, "Nothing to check")
+        pill = badge(None, "Doesn't apply to this company")
         line = "We found no such figures in the company's data, so there was nothing to flag."
     elif state == "NOT_APPLICABLE":
         pill = badge(None, "Left out")
         line = f"This check was left out: {plain._reason_plain(get(check, 'reason'))}."
     else:
-        pill = badge(None, "Couldn't check")
+        pill = badge(None, "Not enough data to check")
         line = f"We couldn't run this check: {plain._reason_plain(get(check, 'reason'))}."
     annot = ""
     for a in as_list(get(check, "annotations")):

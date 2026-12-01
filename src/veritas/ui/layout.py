@@ -489,7 +489,10 @@ def topbar_markup(settings: Settings, sample: bool, result: Any) -> str:
         src, when = c.get(result, "source"), c.get(result, "as_of")
         chips.append(sv.source_chip(src, when) if simple else c.source_chip(src, when))
     if settings.live_enabled and not sample:
-        chips.append(("Live data: on" if simple else "SEC LIVE READY", "is-accent"))
+        if not simple:
+            chips.append(("SEC LIVE READY", "is-accent"))
+        elif result is None:
+            chips.append(("Pulls the latest SEC filings", "is-accent"))
     elif settings.offline:
         chips.append(("Offline: examples only" if simple else "OFFLINE MODE", ""))
     else:
@@ -553,7 +556,7 @@ def render_seed_cards() -> None:
 
 
 def render_actions(settings: Settings, sample: bool) -> None:
-    cols = st.columns([1, 1, 1, 1, 3.2, 1.5, 1.5], vertical_alignment="center")
+    cols = st.columns([1, 1, 1, 1, 1, 3.3, 1.5], vertical_alignment="center")
     for col, ticker in zip(cols[:4], SEED_TICKERS, strict=True):
         col.button(
             ticker,
@@ -581,7 +584,7 @@ def render_actions(settings: Settings, sample: bool) -> None:
         )
     cur_ticker = st.session_state.get("ticker")
     cols[5].button(
-        "↻ Latest data" if simple else "↻ Refresh live",
+        "↻ Refresh with the newest filings" if simple else "↻ Refresh live",
         key="_refresh",
         disabled=sample or not settings.live_enabled or not cur_ticker,
         help=why,

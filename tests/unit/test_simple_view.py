@@ -128,3 +128,12 @@ def test_analyst_detail_restores_the_technical_view() -> None:
     assert "Module D" in detail and "Narrative sources" in detail
     assert "XBRL" in detail  # raw citations are back for analysts
     assert _offenders(visible_text(at))  # the scan does catch technical wording
+
+
+def test_score_gloss_follows_ring_bands() -> None:
+    from veritas.ui import simple as sv
+
+    assert "85 or more" in sv._score_gloss(90)
+    assert "60 to 84" in sv._score_gloss(74)
+    assert "under 60" in sv._score_gloss(59)
+    assert sv._score_gloss(None) == ""
