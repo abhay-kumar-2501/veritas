@@ -205,7 +205,7 @@ def verdict_panel(v: Verdict, company: str, score_band: str, simple: bool = True
     if v.empty:
         extras += (
             '<div class="vx-verdict-row is-na">'
-            '<span class="vx-label">Doesn\'t apply to this company</span>'
+            '<span class="vx-label">No such figures found</span>'
             f"<span>{esc('; '.join(v.empty))}</span></div>"
         )
     if v.not_applicable:

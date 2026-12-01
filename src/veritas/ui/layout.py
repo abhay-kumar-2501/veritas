@@ -584,7 +584,7 @@ def render_actions(settings: Settings, sample: bool) -> None:
         )
     cur_ticker = st.session_state.get("ticker")
     cols[5].button(
-        "↻ Refresh with the newest filings" if simple else "↻ Refresh live",
+        "↻ Get newest filings" if simple else "↻ Refresh live",
         key="_refresh",
         disabled=sample or not settings.live_enabled or not cur_ticker,
         help=why,

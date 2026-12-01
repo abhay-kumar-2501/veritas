@@ -790,7 +790,7 @@ def check_header(check: Any, company: str) -> str:
         pill = sev_pill(get(check, "severity"))
         line = plain.numbers_sentence(check, company) or ""
     elif state == "COMPUTED":
-        pill = badge(None, "Doesn't apply to this company")
+        pill = badge(None, "No such figures found")
         line = "We found no such figures in the company's data, so there was nothing to flag."
     elif state == "NOT_APPLICABLE":
         pill = badge(None, "Left out")
