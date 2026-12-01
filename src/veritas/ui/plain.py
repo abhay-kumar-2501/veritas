@@ -586,6 +586,21 @@ class Point:
     text: str
     view: str  # where the evidence is: "below", "pay" or "fine print" (story maps to a tab)
     analogy: str = ""
+    gist: str = ""  # one plain line shown on the card face, true whenever the flag fires
+
+
+# One line per flag, worded to hold for every way the check can fire (see the rules in
+# engine/accounting_checks.FORMULAS); the numbers themselves stay under "See why".
+FLAG_GIST: dict[str, str] = {
+    "A1_DSO": "Customers are taking noticeably longer to pay than a year ago.",
+    "A2_DIO": "Unsold goods now cover noticeably more days of sales than a year ago.",
+    "A3_ACCRUALS": "Cash from the business isn't keeping up with the profit on paper.",
+    "A4_CAPRATE": "A bigger share of its software and research spending is counted as an "
+    "investment, which lifts this year's profit.",
+    "A5_RESTRUCT": "Costs called one-time keep coming back.",
+    "C1": "Part of the bosses' bonus depends on a custom figure the company calculates itself.",
+    "C2": "Bosses' pay is partly tied to sales or deals, and buying other businesses can lift it.",
+}
 
 
 @dataclass(frozen=True)
@@ -678,6 +693,7 @@ def verdict(result: Any, edits: Sequence[Mapping[str, Any]] = ()) -> Verdict:
                 body,
                 "below",
                 cp.analogy if cp else "",
+                FLAG_GIST.get(cid, ""),
             )
         )
 
@@ -687,7 +703,8 @@ def verdict(result: Any, edits: Sequence[Mapping[str, Any]] = ()) -> Verdict:
         text = incentive_plain(f)
         if text:
             sev = str(get(f, "severity"))
-            points.append(Point(sev, "How executives are paid", text, "pay"))
+            gist = FLAG_GIST.get(str(get(f, "id", "")), "")
+            points.append(Point(sev, "How executives are paid", text, "pay", gist=gist))
 
     scored_edits = [e for e in edits if str(e.get("form")) == "10-K"]
     if scored_edits:
@@ -717,6 +734,8 @@ def verdict(result: Any, edits: Sequence[Mapping[str, Any]] = ()) -> Verdict:
                     ". It is shown word by word." if n == 1 else ". Each one is shown word by word."
                 ),
                 "fine print",
+                gist=f"{n} notable {'change' if n == 1 else 'changes'} since last year to the "
+                "notes under its financial statements, where risks and debts are explained.",
             )
         )
 
@@ -729,6 +748,8 @@ def verdict(result: Any, edits: Sequence[Mapping[str, Any]] = ()) -> Verdict:
                 f"{company}'s fine print uses noticeably more cautious words (such as "
                 "\u201cmay\u201d or \u201ccould\u201d) than a year earlier.",
                 "fine print",
+                gist="The notes under its financial statements use more cautious words than a "
+                "year ago.",
             )
         )
 

@@ -444,3 +444,27 @@ def test_summary_is_short_and_says_whether_words_and_numbers_clash(ticker: str) 
         assert f"{len(v.points)} thing" in v.summary
     assert v.summary.count(". ") <= 2  # at most two short sentences
     assert "proof of a problem" in v.summary
+
+
+@seeded
+@pytest.mark.parametrize("ticker", SEED_TICKERS)
+def test_every_flag_card_has_a_one_line_meaning(ticker: str) -> None:
+    r = _r(ticker)
+    v = plain.verdict(r, footnote_edits(r.modules["B"]))
+    for p in v.points:
+        assert p.gist, p.title
+        assert p.gist.count(". ") == 0  # one line, one sentence
+
+
+def test_untested_checks_are_grouped_with_the_scoring_note() -> None:
+    from veritas.ui import story
+
+    v = plain.Verdict(
+        "h", "s", (), ("A",), ("B (missing)",), ("C (no figures)",), ("D (too small)",)
+    )
+    html = story.verdict_panel(v, "Acme", "warning", score=80)
+    assert "What we couldn't check for this company" in html
+    assert "None of these lower the score" in html
+    for pill in ("No figures to measure", "Left out", "Couldn&#x27;t check"):
+        assert pill in html or pill.replace("&#x27;", "'") in html
+    assert "Starts at 100; points come off for each flag" in html

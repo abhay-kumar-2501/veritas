@@ -315,6 +315,17 @@ def source_chip(source: Any, as_of: Any) -> tuple[str, str]:
     return (f"Data as of {when}", "")
 
 
+def source_chip_refresh(source: Any, as_of: Any) -> str | None:
+    """Wider-screen wording for a stored copy that says how to update it (only shown
+    when live refresh is actually available)."""
+    src = str(source or "").lower()
+    when = short_date(as_of)
+    kind = {"seed": "Saved example", "cache": "Saved copy"}.get(src)
+    if kind is None:
+        return None
+    return f"{kind} from {when} · tap “Get newest filings” to update"
+
+
 def identity(result: Any, synthetic: bool) -> str:
     name = plain.short_name(result)
     facts = [

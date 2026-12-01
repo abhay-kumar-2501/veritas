@@ -487,12 +487,24 @@ def topbar_markup(settings: Settings, sample: bool, result: Any) -> str:
         chips.append(("Made-up sample data" if simple else "SYNTHETIC SAMPLE", "is-synthetic"))
     if result is not None:
         src, when = c.get(result, "source"), c.get(result, "as_of")
-        chips.append(sv.source_chip(src, when) if simple else c.source_chip(src, when))
+        if not simple:
+            chips.append(c.source_chip(src, when))
+        else:
+            short, mod = sv.source_chip(src, when)
+            wide = (
+                sv.source_chip_refresh(src, when) if settings.live_enabled and not sample else None
+            )
+            if wide:  # the longer wording on wider screens, the short one on phones
+                chips.append((wide, f"{mod} is-wide"))
+                chips.append((short, f"{mod} is-narrow"))
+            else:
+                chips.append((short, mod))
     if settings.live_enabled and not sample:
         if not simple:
             chips.append(("SEC LIVE READY", "is-accent"))
         elif result is None:
-            chips.append(("Official U.S. filings (SEC)", "is-accent"))
+            chips.append(("From official U.S. government filings (SEC)", "is-accent is-wide"))
+            chips.append(("Official U.S. filings (SEC)", "is-accent is-narrow"))
     elif settings.offline:
         chips.append(("Offline: examples only" if simple else "OFFLINE MODE", ""))
     else:

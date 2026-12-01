@@ -56,8 +56,9 @@ def hero() -> str:
         "<b>What their numbers show.</b></div>"
         '<div class="vx-lede">Curious about a company, or thinking of buying its stock? '
         '<span class="vx-lede-how">Type its stock code (e.g. AAPL for Apple) or tap an '
-        "example. </span>We check what its leaders say against its own numbers, in plain "
-        "English, with links to the source.</div></div>"
+        "example. </span>We check what its leaders say against its own numbers"
+        '<span class="vx-lede-how">, plus changes in its fine print and how its bosses are '
+        "paid</span>. All in plain English, with links to the source.</div></div>"
     )
 
 
@@ -186,7 +187,8 @@ def _point_card(p: Any, i: int, simple: bool = True) -> str:
         f'<span class="vx-point-sev"><i></i>{esc(SEVERITY_PLAIN.get(p.severity, ""))}</span>'
         "</div>"
         f'<div class="vx-point-title">{esc(p.title)}</div>'
-        '<details class="vx-point-why"><summary>See why</summary>'
+        + (f'<div class="vx-point-gist">{esc(p.gist)}</div>' if getattr(p, "gist", "") else "")
+        + '<details class="vx-point-why"><summary>See why</summary>'
         f'<div class="vx-point-text">{esc(p.text)}</div>{analogy}'
         f'<div class="vx-point-view">{esc(_see(where, simple))}</div></details></div>'
     )
@@ -198,7 +200,8 @@ def _score_badge(score: Any) -> str:
     return (
         '<span class="vx-short-scorewrap">'
         f'<span class="vx-short-score"><b>{int(score)}</b><small>/ 100</small></span>'
-        '<small class="vx-short-scale">higher = fewer flags</small></span>'
+        '<small class="vx-short-scale">Starts at 100; points come off for each flag</small>'
+        "</span>"
     )
 
 
@@ -225,22 +228,32 @@ def verdict_panel(
             '<div class="vx-verdict-row is-good"><span class="vx-label">No flag raised</span>'
             f"<span>{esc(', '.join(v.good))}</span></div>"
         )
+    untested = ""
     if v.empty:
-        extras += (
+        untested += (
             '<div class="vx-verdict-row is-na">'
             '<span class="vx-label vx-pill">No figures to measure</span>'
             f"<span>{esc('; '.join(v.empty))}</span></div>"
         )
     if v.not_applicable:
-        extras += (
+        untested += (
             '<div class="vx-verdict-row is-na"><span class="vx-label vx-pill">Left out</span>'
             f"<span>{esc('; '.join(v.not_applicable))}</span></div>"
         )
     if v.unchecked:
-        extras += (
+        untested += (
             '<div class="vx-verdict-row is-na">'
             '<span class="vx-label vx-pill">Couldn\'t check</span>'
             f"<span>{esc('; '.join(v.unchecked))}</span></div>"
+        )
+    if untested:
+        # True of the scorer: only flags take points off; if too few checks can run
+        # there is no score at all (engine/scorer.py).
+        extras += (
+            '<div class="vx-untested"><div class="vx-untested-head">'
+            "<b>What we couldn't check for this company</b>"
+            "<span>None of these lower the score. If too many can't run, we give no score."
+            f"</span></div>{untested}</div>"
         )
     return one_line(
         f'<div class="vx vx-short band-{esc(score_band)}">'
