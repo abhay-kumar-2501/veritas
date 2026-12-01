@@ -14,6 +14,7 @@ from veritas.ui.plain import (
     MODULE_PLAIN,
     SEVERITY_PLAIN,
     Verdict,
+    score_line,
 )
 
 # ---------------------------------------------------------------------------
@@ -53,9 +54,9 @@ def hero() -> str:
         '<div class="vx-tagline vx-tagline-hero" role="heading" aria-level="1">'
         "<em>What companies say.</em> "
         "<b>What their numbers show.</b></div>"
-        '<div class="vx-lede">Pick any U.S. public company. We compare what its managers said '
-        "with the numbers it reported, and show you in plain English where they don't match. "
-        "Every quote and number links back to the original filing.</div></div>"
+        '<div class="vx-lede">Type a company\'s stock code (for example AAPL for Apple) or tap '
+        "an example. We compare what its leaders say with the numbers it reports, in plain "
+        "English, with links to the source.</div></div>"
     )
 
 
@@ -174,6 +175,7 @@ def _see(where: str, simple: bool) -> str:
 
 
 def _point_card(p: Any, i: int, simple: bool = True) -> str:
+    """One line up front (severity + title); the explanation folds under "See why"."""
     sev = sev_class(p.severity)
     where = _VIEW_NAMES[simple].get(p.view, p.view)
     analogy = f'<div class="vx-point-analogy">{esc(p.analogy)}</div>' if p.analogy else ""
@@ -182,11 +184,25 @@ def _point_card(p: Any, i: int, simple: bool = True) -> str:
         f'<span class="vx-point-sev"><i></i>{esc(SEVERITY_PLAIN.get(p.severity, ""))}</span>'
         f'<span class="vx-point-view">{esc(_see(where, simple))}</span></div>'
         f'<div class="vx-point-title">{esc(p.title)}</div>'
-        f'<div class="vx-point-text">{esc(p.text)}</div>{analogy}</div>'
+        '<details class="vx-point-why"><summary>See why</summary>'
+        f'<div class="vx-point-text">{esc(p.text)}</div>{analogy}</details></div>'
     )
 
 
-def verdict_panel(v: Verdict, company: str, score_band: str, simple: bool = True) -> str:
+def _score_badge(score: Any) -> str:
+    if isinstance(score, bool) or not isinstance(score, (int, float)):
+        return ""
+    return f'<span class="vx-short-score"><b>{int(score)}</b><small>/ 100</small></span>'
+
+
+def verdict_panel(
+    v: Verdict,
+    company: str,
+    score_band: str,
+    simple: bool = True,
+    score: Any = None,
+    label: Any = None,
+) -> str:
     points = "".join(_point_card(p, i, simple) for i, p in enumerate(v.points))
     if not v.points:
         points = (
@@ -205,25 +221,27 @@ def verdict_panel(v: Verdict, company: str, score_band: str, simple: bool = True
     if v.empty:
         extras += (
             '<div class="vx-verdict-row is-na">'
-            '<span class="vx-label">No such figures found</span>'
+            '<span class="vx-label vx-pill">Nothing to measure</span>'
             f"<span>{esc('; '.join(v.empty))}</span></div>"
         )
     if v.not_applicable:
         extras += (
-            '<div class="vx-verdict-row is-na"><span class="vx-label">Left out</span>'
+            '<div class="vx-verdict-row is-na"><span class="vx-label vx-pill">Left out</span>'
             f"<span>{esc('; '.join(v.not_applicable))}</span></div>"
         )
     if v.unchecked:
         extras += (
             '<div class="vx-verdict-row is-na">'
-            '<span class="vx-label">Not enough data to check</span>'
+            '<span class="vx-label vx-pill">Couldn\'t check</span>'
             f"<span>{esc('; '.join(v.unchecked))}</span></div>"
         )
     return one_line(
         f'<div class="vx vx-short band-{esc(score_band)}">'
         '<div class="vx-short-head"><span class="vx-label">The short version</span>'
         f'<span class="vx-label vx-short-co">{esc(company)}</span></div>'
-        f'<div class="vx-short-headline">{esc(v.headline)}</div>'
+        f'<div class="vx-short-verdict">{_score_badge(score)}'
+        f'<div class="vx-short-headline" role="heading" aria-level="2">'
+        f"{esc(score_line(score, len(v.points), label))}</div></div>"
         f'<div class="vx-short-summary">{esc(v.summary)}</div>'
         f'<div class="vx-points">{points}</div>{extras}'
         '<div class="vx-short-foot">Scroll down for the evidence: each quote and number, with '

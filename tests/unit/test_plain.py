@@ -139,7 +139,9 @@ def test_verdict_points_mirror_scored_findings(ticker: str) -> None:
     n10k = sum(1 for e in edits if e["form"] == "10-K")
     if n10k:
         assert f"{n10k} notable edit" in v.summary + " ".join(p.text for p in v.points)
-    assert f"scores {r.score.score} out of 100" in v.summary
+    line = plain.score_line(r.score.score, len(v.points), r.score.label)
+    if r.score.score is not None and v.points:
+        assert f"{len(v.points)} thing" in line
 
 
 @seeded
@@ -402,3 +404,22 @@ def test_trend_never_contradicts_engine_change() -> None:
 def test_ccr_just_under_one_reads_as_much_cash() -> None:
     s = plain.numbers_sentence(_a3(1e8, 9.97e7, ccr=0.997), "Acme") or ""
     assert "100¢" not in s and "about as much cash as profit" in s
+
+
+@pytest.mark.parametrize(
+    ("score", "n", "expected"),
+    [
+        (90, 0, "Few flags: nothing stood out"),
+        (90, 1, "Few flags: 1 thing worth a closer look"),
+        (74, 4, "Mixed: 4 things worth a closer look"),
+        (60, 2, "Mixed: 2 things worth a closer look"),
+        (59, 5, "Many flags: 5 things worth a closer look"),
+        (None, 3, "No score: too much data missing"),
+    ],
+)
+def test_score_line_bands_and_count(score: int | None, n: int, expected: str) -> None:
+    assert plain.score_line(score, n) == expected
+
+
+def test_score_line_not_scored() -> None:
+    assert plain.score_line(None, 0, "NOT SCORED").startswith("Not scored")

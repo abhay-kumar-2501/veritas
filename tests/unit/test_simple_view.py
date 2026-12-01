@@ -137,3 +137,41 @@ def test_score_gloss_follows_ring_bands() -> None:
     assert "60 to 84" in sv._score_gloss(74)
     assert "under 60" in sv._score_gloss(59)
     assert sv._score_gloss(None) == ""
+
+
+def test_landing_examples_sit_under_the_input_and_detail_toggle_below() -> None:
+    """A newcomer sees the hero, the input and the examples first; the analyst toggle
+    comes after them, never above the headline."""
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    order = [str(m.value) for m in at.markdown]
+    hero = next(i for i, v in enumerate(order) if "vx-hero" in v)
+    chips = next(i for i, v in enumerate(order) if "Not sure? Try one:" in v)
+    steps = next(i for i, v in enumerate(order) if "vx-steps" in v)
+    assert hero < chips < steps
+    labels = {b.key: str(b.label) for b in at.button}
+    assert labels["seedcard_NVDA"] == "NVIDIA (NVDA)"
+    assert "stock code" in order[hero] and "AAPL for Apple" in order[hero]
+
+
+@seeded
+def test_result_opens_with_score_and_verdict_line() -> None:
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.button(key="seedcard_NVDA").click().run()
+    assert not at.exception
+    first = next(str(m.value) for m in at.markdown if "vx-short" in str(m.value))
+    score = at.session_state["result"].score.score
+    assert f"<b>{score}</b><small>/ 100</small>" in first
+    assert "worth a closer look" in first or "nothing stood out" in first
+    assert "See why" in first
+
+
+def test_entrance_animation_never_hides_content() -> None:
+    """Screenshots taken before animations run must not show an empty hero."""
+    css = (Path(APP).parent / "src" / "veritas" / "ui" / "styles.css").read_text()
+    rise = re.search(r"@keyframes rise \{(.*?)\}\s*\n", css)
+    assert rise and "opacity" not in rise.group(1)
+    for sel in (".vx-hero-kicker", ".vx-lede"):
+        block = re.search(re.escape(sel) + r" \{([^}]*)\}", css)
+        assert block and "animation" not in block.group(1), sel
+    assert "prefers-reduced-motion" in css

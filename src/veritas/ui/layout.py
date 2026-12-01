@@ -492,7 +492,7 @@ def topbar_markup(settings: Settings, sample: bool, result: Any) -> str:
         if not simple:
             chips.append(("SEC LIVE READY", "is-accent"))
         elif result is None:
-            chips.append(("Pulls the latest SEC filings", "is-accent"))
+            chips.append(("Uses official U.S. government filings (SEC)", "is-accent"))
     elif settings.offline:
         chips.append(("Offline: examples only" if simple else "OFFLINE MODE", ""))
     else:
@@ -508,7 +508,7 @@ def render_command_bar() -> None:
         raw = col_in.text_input(
             "Command",
             key="_cmd",
-            placeholder="Type a stock symbol, e.g. AAPL (Apple)",
+            placeholder="Stock code, e.g. AAPL for Apple",
             label_visibility="collapsed",
         )
         submitted = col_btn.form_submit_button(
@@ -534,29 +534,28 @@ def render_command_bar() -> None:
 
 
 def render_seed_cards() -> None:
-    st.markdown(
-        '<div class="vx vx-section-kicker"><span class="vx-label">Or try an example '
-        "· loads instantly</span></div>",
-        unsafe_allow_html=True,
-    )
-    cols = st.columns(len(SEED_TICKERS), gap="medium")
-    for col, ticker in zip(cols, SEED_TICKERS, strict=True):
-        with col:
-            st.button(
-                ticker,
+    """Example companies as compact chips directly under the input, so a newcomer who
+    doesn't know any stock code still has something to tap on the first screen."""
+    with st.container(key="seedchips"):
+        st.markdown(
+            '<div class="vx vx-seed-label"><span>Not sure? Try one:</span></div>',
+            unsafe_allow_html=True,
+        )
+        cols = st.columns(len(SEED_TICKERS), gap="small")
+        for col, ticker in zip(cols, SEED_TICKERS, strict=True):
+            name = c.SEED_META.get(ticker, (ticker, ""))[0]
+            col.button(
+                f"{name} ({ticker})",
                 key=f"seedcard_{ticker}",
                 on_click=queue_analysis,
                 args=(ticker,),
+                help=story.SEED_HOOKS.get(ticker) or None,
                 width="stretch",
-            )
-            st.markdown(
-                story.seed_meta(ticker, c.SEED_META.get(ticker, (ticker, ""))[0]),
-                unsafe_allow_html=True,
             )
 
 
 def render_actions(settings: Settings, sample: bool) -> None:
-    cols = st.columns([1, 1, 1, 1, 1, 3.3, 1.5], vertical_alignment="center")
+    cols = st.columns([1.2, 1.2, 1.2, 1.2, 0.3, 2.7, 2], vertical_alignment="center")
     for col, ticker in zip(cols[:4], SEED_TICKERS, strict=True):
         col.button(
             ticker,
@@ -796,7 +795,7 @@ def run() -> None:
     # Top bar and hero are placeholders filled after any queued analysis has run,
     # so the whole page reflects the new result in this same run.
     topbar_slot = st.empty()
-    render_detail_toggle()
+    detail_slot = st.empty()  # result page: the toggle sits up top; landing: below the hero
     hero_slot = st.empty()
     render_command_bar()  # may queue an analysis or set cmd_error
     pending_blocked(settings, sample)
@@ -808,19 +807,22 @@ def run() -> None:
         hero_slot.markdown(story.hero(), unsafe_allow_html=True)
         render_seed_cards()
         st.markdown(story.story_steps(), unsafe_allow_html=True)
-    else:
-        render_actions(settings, sample)
-    render_export_strip()
-
-    if result is None:
+        render_detail_toggle()
+        render_export_strip()
         with st.container(key="landing"):
             render_banners(settings, sample, None)
             views.render_landing()
     else:
+        with detail_slot.container():
+            render_detail_toggle()
         with st.container(key="body"):
             simple = views.is_simple()
 
             def render_header() -> None:
+                # Refresh / PDF controls sit under the verdict, so on a phone the score and
+                # verdict are on the first screen.
+                render_actions(settings, sample)
+                render_export_strip()
                 st.markdown(
                     sv.identity(result, sample) if simple else c.identity(result, sample),
                     unsafe_allow_html=True,

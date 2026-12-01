@@ -790,13 +790,13 @@ def check_header(check: Any, company: str) -> str:
         pill = sev_pill(get(check, "severity"))
         line = plain.numbers_sentence(check, company) or ""
     elif state == "COMPUTED":
-        pill = badge(None, "No such figures found")
-        line = "We found no such figures in the company's data, so there was nothing to flag."
+        pill = badge(None, "Nothing to measure")
+        line = "We found no such figures in its filings, so there was nothing to measure."
     elif state == "NOT_APPLICABLE":
         pill = badge(None, "Left out")
         line = f"This check was left out: {plain._reason_plain(get(check, 'reason'))}."
     else:
-        pill = badge(None, "Not enough data to check")
+        pill = badge(None, "Couldn't check")
         line = f"We couldn't run this check: {plain._reason_plain(get(check, 'reason'))}."
     annot = ""
     for a in as_list(get(check, "annotations")):

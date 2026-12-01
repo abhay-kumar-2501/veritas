@@ -225,65 +225,20 @@ html, body, .stApp {
 .st-key-view [role="radiogroup"] { padding: 5px; }
 .st-key-view [data-testid="stRadioOption"] { padding: 9px 22px; }
 
-/* ---- Seed cards (landing): st.button styled as tactile objects ---- */
-.seedgrid button[kind], [class*="st-key-seedcard_"] button[kind] {
-  width: 100%;
-  min-height: 132px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding: 18px 20px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--hairline-2);
-  background:
-    radial-gradient(240px 120px at 100% 0%, var(--accent-fill), transparent 70%),
-    linear-gradient(180deg, var(--panel-2), var(--panel));
-  box-shadow: var(--shadow-1);
-  text-align: left;
-  position: relative;
-  overflow: hidden;
-  transition: transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease),
-    border-color var(--t-med) var(--ease);
-  animation: rise var(--t-slow) var(--ease) both;
+/* ---- Example chips (landing): compact buttons right under the input ---- */
+.st-key-seedchips { gap: 8px; }
+.vx-seed-label { font-size: 14px; color: var(--text-2); margin: 2px 0 0; }
+.vx-seed-label span { font-weight: 500; }
+[class*="st-key-seedcard_"] button[kind] {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(90, 200, 250, 0.35);
+  background: var(--accent-fill);
+  transition: transform var(--t-med) var(--ease), border-color var(--t-med) var(--ease);
 }
-[class*="st-key-seedcard_"] button[kind]::before {
-  content: "TAP TO EXPLORE";
-  position: absolute;
-  top: 16px;
-  left: 20px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--text-3);
-}
-[class*="st-key-seedcard_"] button[kind]::after {
-  content: "↗";
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  font-size: 18px;
-  color: var(--text-4);
-  transition: color var(--t-med) var(--ease), transform var(--t-med) var(--ease);
-}
-[class*="st-key-seedcard_"] button[kind] p {
-  font-family: var(--font-mono);
-  font-size: 30px !important;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text);
-  line-height: 1.1;
-}
-[class*="st-key-seedcard_"] button[kind]:hover:not(:disabled) {
-  transform: translateY(-4px);
-  border-color: rgba(90, 200, 250, 0.55);
-  box-shadow: var(--shadow-2), 0 0 0 1px var(--accent-fill-2), 0 0 42px -12px var(--accent-glow);
-}
-[class*="st-key-seedcard_"] button[kind]:hover::after { color: var(--accent); transform: translate(2px, -2px); }
-.st-key-seedcard_NVDA button[kind] { animation-delay: 60ms; }
-.st-key-seedcard_WMT button[kind] { animation-delay: 120ms; }
-.st-key-seedcard_TSLA button[kind] { animation-delay: 180ms; }
-.st-key-seedcard_BA button[kind] { animation-delay: 240ms; }
+[class*="st-key-seedcard_"] button[kind] p { font-size: 14px !important; font-weight: 500; color: var(--text); white-space: nowrap; }
+[class*="st-key-seedcard_"] button[kind]:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
 .seed-meta {
   margin: -6px 4px 0;
   font-size: var(--fs-data);
@@ -347,7 +302,7 @@ html, body, .stApp {
   color: var(--text);
 }
 .vx-brand-mark i { font-style: normal; color: var(--accent); }
-.vx-brand-sub { font-size: var(--fs-data); color: var(--text-3); }
+.vx-brand-sub { font-size: var(--fs-data); color: var(--text-3); min-width: 220px; }
 .vx-topbar-right { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ---- Chips & badges ---- */
@@ -478,7 +433,7 @@ html, body, .stApp {
 /* ---- Landing hero ---- */
 .vx-hero {
   position: relative;
-  padding: 56px 0 30px;
+  padding: 28px 0 18px;
   text-align: center;
   overflow: hidden;
 }
@@ -496,7 +451,7 @@ html, body, .stApp {
   animation: scan 5.5s var(--ease) 0.4s infinite;
   pointer-events: none;
 }
-.vx-hero-kicker { margin-bottom: 18px; animation: rise var(--t-slow) var(--ease) both; }
+.vx-hero-kicker { margin-bottom: 14px; }
 .vx-wordmark {
   font-family: var(--font-sans);
   font-size: var(--fs-hero);
@@ -517,7 +472,6 @@ html, body, .stApp {
   letter-spacing: -0.01em;
   margin: 22px 0 10px;
   color: var(--text);
-  animation: rise 900ms var(--ease) 180ms both;
 }
 .vx-tagline-hero {
   font-size: clamp(30px, 5.2vw, 52px);
@@ -534,7 +488,6 @@ html, body, .stApp {
   font-size: var(--fs-body);
   line-height: 1.6;
   color: var(--text-2);
-  animation: rise 900ms var(--ease) 260ms both;
 }
 .vx-hints { margin: 18px auto 6px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; animation: rise 900ms var(--ease) 340ms both; }
 .vx-hints .vx-tag { color: var(--accent-strong); border-color: rgba(90, 200, 250, 0.22); background: var(--accent-fill); }
@@ -665,7 +618,6 @@ html, body, .stApp {
   line-height: 1;
   color: var(--text);
   counter-reset: n var(--n);
-  animation: countup 1400ms var(--ease) 150ms both;
 }
 .vx-score-num::after { content: counter(n); }
 .vx-score-of { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-3); letter-spacing: 0.12em; margin-top: 6px; }
@@ -1046,7 +998,9 @@ span.vx-cite { color: var(--text-3); background: var(--panel-3); }
 /* ==========================================================================
    Motion
    ========================================================================== */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* Entrance motion moves content only; it never starts invisible, so a page captured
+   before (or without) animations still shows every word. */
+@keyframes rise { from { transform: translateY(8px); } to { transform: none; } }
 @keyframes draw { from { stroke-dashoffset: var(--len); } }
 @keyframes countup { from { --n: 0; } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -1383,6 +1337,44 @@ a.vx-src:hover { border-color: rgba(90, 200, 250, 0.45); transform: translateY(-
   max-width: 880px;
   animation: rise 900ms var(--ease) 80ms both;
 }
+.vx-short-verdict { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.vx-short-score {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--band, var(--hairline-2));
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.vx-short-score b { font-size: 34px; font-weight: 650; color: var(--band, var(--text)); line-height: 1; }
+.vx-short-score small { font-size: 13px; color: var(--text-3); }
+.vx-short-verdict .vx-short-headline { flex: 1 1 260px; }
+.vx-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.vx-verdict-row .vx-pill { text-align: center; align-self: flex-start; }
+.vx-point-why summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  color: var(--accent-strong);
+  margin-top: 2px;
+}
+.vx-point-why summary::-webkit-details-marker { display: none; }
+.vx-point-why summary::before { content: "\25B8  "; color: var(--accent); }
+.vx-point-why[open] summary::before { content: "\25BE  "; }
+.vx-point-why[open] summary { margin-bottom: 8px; }
 .vx-short-summary { font-size: 16px; line-height: 1.6; color: var(--text-2); margin: 12px 0 20px; max-width: 880px; animation: rise 900ms var(--ease) 160ms both; }
 .vx-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
 .vx-point {
@@ -1537,7 +1529,22 @@ a.vx-src:hover { border-color: rgba(90, 200, 250, 0.45); transform: translateY(-
    and tighten the landing hero so the example buttons peek in above the fold */
 @media (max-width: 720px) {
   [data-testid="stColumn"]:has([class*="st-key-seedpill_"]) { display: none; }
-  .vx-hero { padding: 24px 0 8px; }
-  .vx-hero-kicker { margin-bottom: 8px; }
-  .vx-lede { margin-bottom: 4px; }
+  .vx-hero { padding: 14px 0 6px; }
+  .vx-hero-kicker { display: none; }
+  .vx-tagline-hero { font-size: 28px; margin: 0 0 12px; }
+  .vx-lede { margin-bottom: 4px; font-size: 15px; line-height: 1.5; }
+  /* example chips stay a 2 x 2 grid instead of stacking four rows */
+  .st-key-seedchips [data-testid="stHorizontalBlock"] { flex-flow: row wrap; gap: 8px; }
+  .st-key-seedchips [data-testid="stColumn"] {
+    flex: 1 1 calc(50% - 8px) !important;
+    min-width: calc(50% - 8px) !important;
+    width: calc(50% - 8px) !important;
+  }
+  .vx-short { padding: 18px 16px; }
+  .vx-short-score b { font-size: 28px; }
+  .vx-short-headline { font-size: 21px; }
+  .vx-short-verdict { gap: 12px; flex-wrap: nowrap; }
+  .vx-short-verdict .vx-short-headline { flex: 1 1 0; min-width: 0; }
+  .vx-short-summary { font-size: 15px; line-height: 1.5; }
+  .vx-verdict-row .vx-pill { min-width: 0; }
 }

@@ -201,6 +201,8 @@ def render_overview(result: Any, after_verdict: Callable[[], None] | None = None
             company,
             c.score_band(c.get(score, "score")),
             simple,
+            score=c.get(score, "score"),
+            label=c.get(score, "label"),
         )
     )
     if after_verdict is not None:

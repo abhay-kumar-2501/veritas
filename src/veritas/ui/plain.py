@@ -81,7 +81,7 @@ CHECK_PLAIN: dict[str, CheckPlain] = {
         "Like a bakery baking more loaves each week than it sells.",
     ),
     "A3_ACCRUALS": CheckPlain(
-        "Profit vs. cash coming in",
+        "Reported profit vs. actual cash",
         "Does the profit the company reports turn into real cash?",
         "Profit on paper can include money the company hasn't received yet; cash is what "
         "actually arrived. A gap means part of the profit hasn't shown up as cash yet.",
@@ -301,10 +301,7 @@ def _a3_sentence(
         out += "."
     ar = _num(outputs.get("accrual_ratio"))
     if ar is not None and ar > 0 and round(ar * 100) >= 1:
-        out += (
-            f" The gap is about {ar * 100:,.0f}% of the value of everything the company owns "
-            "(averaged over the year)."
-        )
+        out += f" The gap is about {ar * 100:,.0f}% of everything the company owns."
     notes = " ".join(str(a) for a in as_list(get(check, "annotations"))).lower()
     growth = _num(outputs.get("OCF_ttm_growth"))
     if "operating cash flow fell" in notes and growth is not None:
@@ -617,6 +614,24 @@ def headline_for(score: Any, label: Any = None) -> str:
     return "Many flags: several things worth a closer look."
 
 
+_BAND_WORD: dict[str, str] = {"noflag": "Few flags", "warning": "Mixed", "critical": "Many flags"}
+
+
+def score_line(score: Any, n_points: int, label: Any = None) -> str:
+    """One-line verdict for the top of the result: band word (same cut-offs as the score
+    ring, components.score_band) plus how many things the short version lists."""
+    if str(label or "").upper() == "NOT SCORED":
+        return "Not scored: we don't score this kind of company"
+    s = _num(score)
+    if s is None:
+        return "No score: too much data missing"
+    band = "noflag" if s >= 85 else "warning" if s >= 60 else "critical"
+    if n_points == 0:
+        return f"{_BAND_WORD[band]}: nothing stood out"
+    noun = "thing" if n_points == 1 else "things"
+    return f"{_BAND_WORD[band]}: {n_points} {noun} worth a closer look"
+
+
 def _scored_a(mods: Mapping[str, Any]) -> list[Any]:
     out = [
         f
@@ -729,7 +744,7 @@ def verdict(result: Any, edits: Sequence[Mapping[str, Any]] = ()) -> Verdict:
         state = str(get(k, "state"))
         if state == "COMPUTED" and str(get(k, "severity")) == "NO_FLAG":
             if _no_data(k):
-                empty.append(f"{cp.name} (no such figures found in the company's data)")
+                empty.append(f"{cp.name} (we found no such figures in its filings)")
             else:
                 good.append(cp.name)
         elif state == "NOT_APPLICABLE":
@@ -763,23 +778,28 @@ def verdict(result: Any, edits: Sequence[Mapping[str, Any]] = ()) -> Verdict:
                 f", including {n_big} big {'gap' if n_big == 1 else 'gaps'}." if n_big else "."
             )
             if clashes:
+                where = (
+                    "It is"
+                    if n_flags == 1
+                    else "In one of them, there is"
+                    if clashes == 1
+                    else f"In {clashes} of them, there is"
+                )
                 found += (
-                    f" In {clashes} of them, something managers said sits next to a number that "
-                    "raised a flag for the same period."
+                    f" {where} a direct clash: something managers said sits next to a number "
+                    "that raised a flag for the same period."
                 )
             else:
+                things = "this one comes" if n_flags == 1 else "these come"
                 found += (
-                    " It isn't a direct clash between something managers said and the numbers; "
-                    "it comes from the numbers, the fine print or pay on its own."
-                    if n_flags == 1
-                    else " None of them is a direct clash between something managers said and "
-                    "the numbers; each comes from the numbers, the fine print or pay on its own."
+                    " No direct clash between what managers said and the numbers this time; "
+                    f"{things} from the numbers, the fine print or executive pay on their own."
                 )
         else:
             found = ", and nothing stood out."
         summary = (
-            f"{company} scores {int(score)} out of 100. We ran automated checks on its numbers, "
-            "the fine print of its reports and how its executives are paid"
+            f"We checked {company}'s numbers, the fine print of its reports and how its "
+            "executives are paid"
             + found
             + " A flag is a reason to look closer, not proof that anything is wrong."
         )
