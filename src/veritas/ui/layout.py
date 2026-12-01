@@ -492,7 +492,7 @@ def topbar_markup(settings: Settings, sample: bool, result: Any) -> str:
         if not simple:
             chips.append(("SEC LIVE READY", "is-accent"))
         elif result is None:
-            chips.append(("Uses official U.S. government filings (SEC)", "is-accent"))
+            chips.append(("Official U.S. filings (SEC)", "is-accent"))
     elif settings.offline:
         chips.append(("Offline: examples only" if simple else "OFFLINE MODE", ""))
     else:
@@ -502,7 +502,27 @@ def topbar_markup(settings: Settings, sample: bool, result: Any) -> str:
     return c.topbar(chips)
 
 
+def _result_coming() -> bool:
+    """True when this run will show a company page (a result is loaded, or an example
+    was just tapped). The input then folds into "Check another company" so the verdict
+    leads the page, on phones especially."""
+    return st.session_state.get("result") is not None or bool(st.session_state.get("_pending"))
+
+
 def render_command_bar() -> None:
+    if _result_coming():
+        with st.expander(
+            "Check another company",
+            icon=":material/search:",
+            expanded=not views.is_simple(),  # analysts type commands here
+        ):
+            _command_form()
+    else:
+        _command_form()
+    _command_error()
+
+
+def _command_form() -> None:
     with st.form("cmd_form", clear_on_submit=True, border=False):
         col_in, col_btn = st.columns([8, 2], vertical_alignment="center")
         raw = col_in.text_input(
@@ -516,6 +536,9 @@ def render_command_bar() -> None:
         )
     if submitted:
         apply_command(parse_command(raw or ""))
+
+
+def _command_error() -> None:
     err = st.session_state.get("cmd_error")
     if err:
         if views.is_simple():
@@ -795,7 +818,6 @@ def run() -> None:
     # Top bar and hero are placeholders filled after any queued analysis has run,
     # so the whole page reflects the new result in this same run.
     topbar_slot = st.empty()
-    detail_slot = st.empty()  # result page: the toggle sits up top; landing: below the hero
     hero_slot = st.empty()
     render_command_bar()  # may queue an analysis or set cmd_error
     pending_blocked(settings, sample)
@@ -813,14 +835,13 @@ def run() -> None:
             render_banners(settings, sample, None)
             views.render_landing()
     else:
-        with detail_slot.container():
-            render_detail_toggle()
         with st.container(key="body"):
             simple = views.is_simple()
 
             def render_header() -> None:
-                # Refresh / PDF controls sit under the verdict, so on a phone the score and
-                # verdict are on the first screen.
+                # Toggle, refresh and PDF controls sit under the verdict, so on a phone the
+                # score and verdict are on the first screen.
+                render_detail_toggle()
                 render_actions(settings, sample)
                 render_export_strip()
                 st.markdown(

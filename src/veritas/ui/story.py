@@ -54,8 +54,9 @@ def hero() -> str:
         '<div class="vx-tagline vx-tagline-hero" role="heading" aria-level="1">'
         "<em>What companies say.</em> "
         "<b>What their numbers show.</b></div>"
-        '<div class="vx-lede">Type a company\'s stock code (for example AAPL for Apple) or tap '
-        "an example. We compare what its leaders say with the numbers it reports, in plain "
+        '<div class="vx-lede">Curious about a company, or thinking of buying its stock? '
+        '<span class="vx-lede-how">Type its stock code (e.g. AAPL for Apple) or tap an '
+        "example. </span>We check what its leaders say against its own numbers, in plain "
         "English, with links to the source.</div></div>"
     )
 
@@ -175,24 +176,30 @@ def _see(where: str, simple: bool) -> str:
 
 
 def _point_card(p: Any, i: int, simple: bool = True) -> str:
-    """One line up front (severity + title); the explanation folds under "See why"."""
+    """One line up front (severity + title); the explanation and where to find the
+    evidence fold under "See why"."""
     sev = sev_class(p.severity)
     where = _VIEW_NAMES[simple].get(p.view, p.view)
     analogy = f'<div class="vx-point-analogy">{esc(p.analogy)}</div>' if p.analogy else ""
     return (
         f'<div class="vx-point {sev}" style="--i:{i}"><div class="vx-point-head">'
         f'<span class="vx-point-sev"><i></i>{esc(SEVERITY_PLAIN.get(p.severity, ""))}</span>'
-        f'<span class="vx-point-view">{esc(_see(where, simple))}</span></div>'
+        "</div>"
         f'<div class="vx-point-title">{esc(p.title)}</div>'
         '<details class="vx-point-why"><summary>See why</summary>'
-        f'<div class="vx-point-text">{esc(p.text)}</div>{analogy}</details></div>'
+        f'<div class="vx-point-text">{esc(p.text)}</div>{analogy}'
+        f'<div class="vx-point-view">{esc(_see(where, simple))}</div></details></div>'
     )
 
 
 def _score_badge(score: Any) -> str:
     if isinstance(score, bool) or not isinstance(score, (int, float)):
         return ""
-    return f'<span class="vx-short-score"><b>{int(score)}</b><small>/ 100</small></span>'
+    return (
+        '<span class="vx-short-scorewrap">'
+        f'<span class="vx-short-score"><b>{int(score)}</b><small>/ 100</small></span>'
+        '<small class="vx-short-scale">higher = fewer flags</small></span>'
+    )
 
 
 def verdict_panel(
@@ -221,7 +228,7 @@ def verdict_panel(
     if v.empty:
         extras += (
             '<div class="vx-verdict-row is-na">'
-            '<span class="vx-label vx-pill">Nothing to measure</span>'
+            '<span class="vx-label vx-pill">No figures to measure</span>'
             f"<span>{esc('; '.join(v.empty))}</span></div>"
         )
     if v.not_applicable:
@@ -266,14 +273,14 @@ VIEW_INTROS: dict[str, tuple[str, str]] = {
         "How to read this",
         "Each card below explains one finding in plain English: what the numbers show, what "
         "managers said (if we found a statement to compare), and links to the report so you "
-        "can check it yourself. Red means a big gap, amber means worth a closer look, green "
+        "can check it yourself. Red means a big gap, amber means a possible concern, green "
         "means no flag.",
     ),
     "overview": (
         "How to read this",
         "Each card opens with a plain-English line, then puts what managers wrote next to the "
         "numbers for the same period. A ≠ sign marks a statement and a measure that sit "
-        "uneasily together. Red is a big gap, amber is worth a closer look, green raised no "
+        "uneasily together. Red is a big gap, amber is a possible concern, green raised no "
         "flag.",
     ),
     "redline": (

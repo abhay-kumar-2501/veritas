@@ -175,3 +175,13 @@ def test_entrance_animation_never_hides_content() -> None:
         block = re.search(re.escape(sel) + r" \{([^}]*)\}", css)
         assert block and "animation" not in block.group(1), sel
     assert "prefers-reduced-motion" in css
+
+
+@seeded
+def test_result_page_folds_the_input_into_check_another_company() -> None:
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.button(key="seedcard_WMT").click().run()
+    assert not at.exception
+    assert any(e.label == "Check another company" for e in at.expander)
+    assert at.text_input(key="_cmd") is not None  # still there, one tap away
+    assert at.toggle(key="_detail").value is False

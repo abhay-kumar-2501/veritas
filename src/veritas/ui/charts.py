@@ -186,7 +186,7 @@ def _add_zones(
             y=warn,
             mode="lines",
             line={"color": WARN_LINE, "width": 1, "dash": "dot"},
-            name="Worth a closer look" if simple else "WARNING zone",
+            name="Possible concern" if simple else "WARNING zone",
             hovertemplate=("closer look from " if simple else "warn ≥ ")
             + "%{y:"
             + fmt

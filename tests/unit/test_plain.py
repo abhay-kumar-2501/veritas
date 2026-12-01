@@ -423,3 +423,24 @@ def test_score_line_bands_and_count(score: int | None, n: int, expected: str) ->
 
 def test_score_line_not_scored() -> None:
     assert plain.score_line(None, 0, "NOT SCORED").startswith("Not scored")
+
+
+@seeded
+@pytest.mark.parametrize("ticker", SEED_TICKERS)
+def test_summary_is_short_and_says_whether_words_and_numbers_clash(ticker: str) -> None:
+    r = _r(ticker)
+    v = plain.verdict(r, footnote_edits(r.modules["B"]))
+    if r.score.score is None or not v.points:
+        return
+    clash = any(
+        f.contradiction
+        for f in r.modules["A"].findings
+        if f.category == "accounting" and f.severity in ("CRITICAL", "WARNING") and f.check.scored
+    )
+    if clash:
+        assert "doesn't line up with its own numbers" in v.summary
+    else:
+        assert v.summary.startswith("We found no direct clash")
+        assert f"{len(v.points)} thing" in v.summary
+    assert v.summary.count(". ") <= 2  # at most two short sentences
+    assert "proof of a problem" in v.summary

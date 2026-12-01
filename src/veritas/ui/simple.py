@@ -71,7 +71,7 @@ VIEW_PLAIN: dict[str, str] = {
 FILTER_PLAIN: dict[str, str] = {
     "ALL": "Everything",
     "CRITICAL": "Big gaps",
-    "WARNING": "Worth a closer look",
+    "WARNING": "Possible concerns",
     "NO FLAG": "No flag",
 }
 
@@ -309,9 +309,9 @@ def source_chip(source: Any, as_of: Any) -> tuple[str, str]:
     if src == "live":
         return (f"Fetched from the SEC · {when}", "is-accent")
     if src == "cache":
-        return (f"Saved copy, last updated {when}", "")
+        return (f"Saved copy · {when}", "")
     if src == "seed":
-        return (f"Saved example, last updated {when}", "")
+        return (f"Saved example · {when}", "")
     return (f"Data as of {when}", "")
 
 
@@ -790,7 +790,7 @@ def check_header(check: Any, company: str) -> str:
         pill = sev_pill(get(check, "severity"))
         line = plain.numbers_sentence(check, company) or ""
     elif state == "COMPUTED":
-        pill = badge(None, "Nothing to measure")
+        pill = badge(None, "No figures to measure")
         line = "We found no such figures in its filings, so there was nothing to measure."
     elif state == "NOT_APPLICABLE":
         pill = badge(None, "Left out")

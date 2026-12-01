@@ -30,7 +30,7 @@ from veritas.ui.components import as_list, fmt_money, get
 
 SEVERITY_PLAIN: dict[str, str] = {
     "CRITICAL": "Big gap",
-    "WARNING": "Worth a closer look",
+    "WARNING": "Possible concern",
     "NO_FLAG": "In line",
 }
 
@@ -81,7 +81,7 @@ CHECK_PLAIN: dict[str, CheckPlain] = {
         "Like a bakery baking more loaves each week than it sells.",
     ),
     "A3_ACCRUALS": CheckPlain(
-        "Reported profit vs. actual cash",
+        "Profit on paper vs. cash actually received",
         "Does the profit the company reports turn into real cash?",
         "Profit on paper can include money the company hasn't received yet; cash is what "
         "actually arrived. A gap means part of the profit hasn't shown up as cash yet.",
@@ -772,37 +772,36 @@ def verdict(result: Any, edits: Sequence[Mapping[str, Any]] = ()) -> Verdict:
             "never counted as a pass."
         )
     else:
-        n_big = sum(1 for p in points if p.severity == "CRITICAL")
-        if n_flags:
-            found = f", and raised {n_flags} {'flag' if n_flags == 1 else 'flags'}" + (
-                f", including {n_big} big {'gap' if n_big == 1 else 'gaps'}." if n_big else "."
+        caveat = "A reason to look closer, not proof of a problem."
+        if not n_flags:
+            summary = (
+                "Nothing stood out in the checks we could run. That is not a guarantee, only "
+                "that this screen found no gap."
             )
-            if clashes:
-                where = (
-                    "It is"
-                    if n_flags == 1
-                    else "In one of them, there is"
-                    if clashes == 1
-                    else f"In {clashes} of them, there is"
-                )
-                found += (
-                    f" {where} a direct clash: something managers said sits next to a number "
-                    "that raised a flag for the same period."
+        elif clashes:
+            if n_flags == 1:
+                lead = f"What {company}'s leaders said doesn't line up with its own numbers"
+            elif clashes == n_flags:
+                lead = (
+                    f"In all {n_flags} flags, what {company}'s leaders said doesn't line up "
+                    "with its own numbers"
                 )
             else:
-                things = "this one comes" if n_flags == 1 else "these come"
-                found += (
-                    " No direct clash between what managers said and the numbers this time; "
-                    f"{things} from the numbers, the fine print or executive pay on their own."
+                lead = (
+                    f"In {clashes} of {n_flags} flags, what {company}'s leaders said doesn't "
+                    "line up with its own numbers"
                 )
+            summary = f"{lead} for the same period. {caveat}"
         else:
-            found = ", and nothing stood out."
-        summary = (
-            f"We checked {company}'s numbers, the fine print of its reports and how its "
-            "executives are paid"
-            + found
-            + " A flag is a reason to look closer, not proof that anything is wrong."
-        )
+            things = (
+                "1 thing looks odd on its own"
+                if n_flags == 1
+                else (f"{n_flags} things look odd on their own")
+            )
+            summary = (
+                f"We found no direct clash between what {company}'s leaders said and its "
+                f"numbers. But {things}: a reason to look closer, not proof of a problem."
+            )
     return Verdict(
         headline_for(score, label),
         summary,
